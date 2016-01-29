@@ -1,0 +1,52 @@
+== A list of snippets for i18n-mitaka-virtualsprint ==
+
+=== install zanata client with puppet ===
+
+1. create site.pp
+
+<pre>
+    node default {
+      user { "ubuntu":
+        ensure     => 'present',
+        uid        => 1000,
+        groups     => 'ubuntu',
+        comment    => "Ubuntu User",
+        managehome => false,
+        shell      => '/bin/bash',
+        password   => '*',
+      }
+      ->
+      file { '/home/ubuntu/.config':
+         ensure  => directory,
+      }
+    
+      class {'zanata::client':
+        version        => '3.8.1',
+        user           => 'ubuntu',
+        group          => 'ubuntu',
+        server         => 'openstack',
+        server_url     => 'https://translate.openstack.org:443',
+        server_user    => 'user',
+        server_api_key => '12345',
+        homedir        => '/home/ubuntu/',
+      }
+    }
+</pre>
+
+2. Download necessary modules:
+
+<pre>
+# mkdir modules
+# git clone https://github.com/puppetlabs/puppetlabs-java_ks.git
+# mv puppetlabs-java modules/
+# git clone https://git.openstack.org/openstack-infra/puppet-zanata
+# mv puppet-zanata modules/
+</pre>
+
+3. Run puppet to install zanata client and conf:
+
+<pre>
+# sudo puppet apply --modulepath modules site.pp
+</pre>
+
+4. done. client will installed in /opt/zanata/zanata-cli-3.8.1/bin/zanata-cli
